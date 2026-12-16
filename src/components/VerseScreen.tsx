@@ -11,7 +11,6 @@ type VerseScreenProps = {
   onToggleKeep: () => void;
   onShare: () => void;
   onBack?: () => void;
-  showUnlock?: boolean;
 };
 
 export function VerseScreen({
@@ -22,7 +21,6 @@ export function VerseScreen({
   onToggleKeep,
   onShare,
   onBack,
-  showUnlock = false,
 }: VerseScreenProps) {
   const speech = useSpeech();
   const speaking = speech.activeId === verse.id;
@@ -93,49 +91,7 @@ export function VerseScreen({
           </Button>
         </div>
         {speech.error ? <p className="mt-2 text-sm text-pomegranate">{speech.error}</p> : null}
-
-        <div
-          data-testid="sung-slot"
-          className="mt-4 rounded-sm border border-dashed border-dust/60 px-3 py-3"
-        >
-          <p className="text-[0.68rem] tracking-[0.18em] text-dust uppercase">Sung clip</p>
-          {verse.sungClip ? (
-            <audio className="mt-2 w-full" controls src={verse.sungClip} />
-          ) : (
-            <p className="mt-1 text-sm leading-6 text-ink-soft">
-              No recording yet. This space is reserved for an mp3.
-            </p>
-          )}
-        </div>
       </div>
-
-      {showUnlock ? <UnlockNote /> : null}
     </article>
-  );
-}
-
-function UnlockNote() {
-  return (
-    <section className="rounded-sm border border-saffron/40 bg-[#231c16] px-4 py-4">
-      <p className="font-persian text-base text-paper" lang="fa" dir="rtl">
-        سی بیت، روی همین دستگاه
-      </p>
-      <p className="mt-1 text-sm leading-6 text-paper/75">
-        The whole pack stays in the browser. No account.
-      </p>
-      <button
-        type="button"
-        data-testid="unlock"
-        className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-full border border-saffron/70 px-4 text-sm text-saffron"
-        onClick={(event) => {
-          event.preventDefault();
-        }}
-      >
-        Lifetime unlock · $9.99
-      </button>
-      <p className="mt-2 text-center text-xs text-paper/55">
-        Preview only. This button is not connected to a checkout.
-      </p>
-    </section>
   );
 }
