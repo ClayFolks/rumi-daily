@@ -39,6 +39,16 @@ export function toggleFavorite(id: string) {
   emit();
 }
 
+export function getFavoriteIds(): readonly string[] {
+  return snapshot;
+}
+
+/** Read storage again, as a new page load would. */
+export function reloadFavorites() {
+  snapshot = readIds();
+  emit();
+}
+
 export function useFavorites(): readonly string[] {
   return useSyncExternalStore(subscribe, () => snapshot, () => []);
 }
