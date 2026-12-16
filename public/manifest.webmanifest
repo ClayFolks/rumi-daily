@@ -1,7 +1,7 @@
 {
   "name": "Rumi Daily",
   "short_name": "Rumi Daily",
-  "description": "One public-domain couplet from Rumi each day, in Persian, transliteration, and plain English.",
+  "description": "One public-domain couplet from Rumi each day, in Persian, transliteration, and plain English. Made by Farbod Yekta.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
