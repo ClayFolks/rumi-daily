@@ -1,14 +1,31 @@
-const CACHE = "rumi-daily-shell-v1";
+const CACHE = "rumi-daily-shell-v2";
+
+function asset(path) {
+  return new URL(path, self.location).href;
+}
+
 const PRECACHE = [
-  "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/favicon.svg",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/icon-maskable.png",
-  "/icons/apple-touch-icon.png",
+  asset("./index.html"),
+  asset("./manifest.webmanifest"),
+  asset("./favicon.svg"),
+  asset("./icons/icon-192.png"),
+  asset("./icons/icon-512.png"),
+  asset("./icons/icon-maskable.png"),
+  asset("./icons/apple-touch-icon.png"),
 ];
+
+const SCOPE_PATH = new URL("./", self.location).pathname;
+
+function isDevAsset(pathname) {
+  const relative = pathname.startsWith(SCOPE_PATH)
+    ? pathname.slice(SCOPE_PATH.length)
+    : pathname.replace(/^\//, "");
+  return (
+    relative.startsWith("@") ||
+    relative.startsWith("src/") ||
+    relative.startsWith("node_modules/")
+  );
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -36,13 +53,8 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (
-    url.pathname.startsWith("/@") ||
-    url.pathname.startsWith("/src/") ||
-    url.pathname.startsWith("/node_modules/")
-  ) {
-    return;
-  }
+  if (!url.pathname.startsWith(SCOPE_PATH)) return;
+  if (isDevAsset(url.pathname)) return;
 
   event.respondWith(
     fetch(request)
@@ -57,7 +69,7 @@ self.addEventListener("fetch", (event) => {
         const cached = await caches.match(request);
         if (cached) return cached;
         if (request.mode === "navigate") {
-          const shell = await caches.match("/index.html");
+          const shell = await caches.match(asset("./index.html"));
           if (shell) return shell;
         }
         return new Response("Offline, and this page is not cached yet.", {
