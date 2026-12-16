@@ -1,6 +1,7 @@
 export function registerServiceWorker() {
-  if (!("serviceWorker" in navigator)) return;
+  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    const swUrl = new URL(`${import.meta.env.BASE_URL}sw.js`, window.location.href);
+    navigator.serviceWorker.register(swUrl.href).catch(() => undefined);
   });
 }

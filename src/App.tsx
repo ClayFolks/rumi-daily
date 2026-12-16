@@ -81,7 +81,6 @@ export function App() {
                 }
               : undefined
           }
-          showUnlock={screen.kind === "today"}
         />
       );
     }
