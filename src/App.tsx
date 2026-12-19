@@ -6,6 +6,8 @@ import { VerseScreen } from "@/components/VerseScreen";
 import { verseById, verses } from "@/data/verses";
 import { formatLongDate, indexForDate, verseForDate } from "@/lib/daily";
 import { toggleFavorite, useFavorites } from "@/lib/favorites";
+import { FREE_KEPT_LIMIT, FREE_LIBRARY_COUNT } from "@/components/VerseList";
+import { requirePro, usePro } from "@/pro";
 
 type Screen =
   | { kind: "today" }
@@ -17,6 +19,8 @@ export function App() {
   const [screen, setScreen] = useState<Screen>({ kind: "today" });
   const [shareId, setShareId] = useState<string | null>(null);
   const favoriteIds = useFavorites();
+  const pro = usePro();
+  const keepLocked = !pro && favoriteIds.length >= FREE_KEPT_LIMIT;
   const [todayDate] = useState(() => new Date());
   const today = verseForDate(todayDate, verses);
   const todayIndex = indexForDate(todayDate, verses.length);
@@ -39,6 +43,13 @@ export function App() {
         favoriteIds={favoriteIds}
         mode={screen.kind === "kept" ? "kept" : "all"}
         onOpen={(id) => {
+          if (
+            !pro &&
+            screen.kind === "verses" &&
+            verses.findIndex((verse) => verse.id === id) >= FREE_LIBRARY_COUNT &&
+            !requirePro("This couplet")
+          )
+            return;
           setScreen({ kind: "reading", id, back: screen.kind === "kept" ? "kept" : "verses" });
           window.scrollTo({ top: 0 });
         }}
@@ -72,6 +83,7 @@ export function App() {
           }
           kept={favoriteIds.includes(reading.id)}
           onToggleKeep={() => toggleFavorite(reading.id)}
+          keepLocked={keepLocked}
           onShare={() => setShareId(reading.id)}
           onBack={
             screen.kind === "reading"

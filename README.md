@@ -4,6 +4,29 @@ A small installable web app that opens one couplet of Rumi each day. The Persian
 
 The pack has 30 couplets: 16 from the Masnavi and 14 from the Divan-e Shams. Each one names its book and its line, couplet, or ghazal number. They are presented as literature: the reed, the garden, longing, and the wine.
 
+## Free vs. Pro
+
+The web app is free for its core features (about 27% of the features). A one-time license key unlocks the rest.
+
+**Free for everyone:**
+
+- Today's couplet (Persian, transliteration, English)
+- Verses library: first 8 of 30 couplets
+- Keep up to 3 favorites
+
+**Pro unlocks:**
+
+- Remaining 22 couplets in the library
+- Unlimited favorites
+- Share-card PNG download
+- Listen aloud (speech)
+
+- [$4.99 App Pro License](https://payhip.com/b/t9xea)
+- [$19.99 ClayFolks All-Access Pass (All 12 Apps)](https://payhip.com/b/DQT94)
+
+To activate, click **Unlock Pro** in the app and paste the license key from your Payhip download PDF.
+The key is checked on your device, and Pro stays unlocked in that browser until you click **Clear / Lock**.
+
 ## Live demo
 
 https://clayfolks.github.io/rumi-daily/

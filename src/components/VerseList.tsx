@@ -2,6 +2,11 @@ import { Bookmark } from "lucide-react";
 import { useState } from "react";
 import type { Verse, VerseWork } from "@/data/verses";
 import { cn } from "@/lib/utils";
+import { ProPill, requirePro, usePro } from "@/pro";
+
+/** Free tier: the first 8 couplets of the pack and up to 3 kept favorites. */
+export const FREE_LIBRARY_COUNT = 8;
+export const FREE_KEPT_LIMIT = 3;
 
 type Filter = "all" | VerseWork;
 
@@ -30,7 +35,11 @@ export function VerseList({
   onToggleFavorite,
   onBrowse,
 }: VerseListProps) {
+  const pro = usePro();
   const [filter, setFilter] = useState<Filter>("all");
+  const keepLocked = !pro && favoriteIds.length >= FREE_KEPT_LIMIT;
+  const isLocked = (verse: Verse) =>
+    !pro && mode === "all" && verses.findIndex((item) => item.id === verse.id) >= FREE_LIBRARY_COUNT;
   const pool =
     mode === "kept" ? verses.filter((verse) => favoriteIds.includes(verse.id)) : verses;
   const visible =
@@ -107,17 +116,23 @@ export function VerseList({
             const number = verses.findIndex((item) => item.id === verse.id) + 1;
             const kept = favoriteIds.includes(verse.id);
             const isToday = verse.id === todayId;
+            const locked = isLocked(verse);
             return (
               <li key={verse.id} className="slip flex items-stretch overflow-hidden rounded-sm">
                 <button
                   type="button"
-                  onClick={() => onOpen(verse.id)}
+                  onClick={() => {
+                    if (locked && !requirePro("Couplet " + String(number).padStart(2, "0"))) return;
+                    onOpen(verse.id);
+                  }}
+                  aria-label={locked ? "Couplet " + number + " is a Pro feature. Unlock Pro" : undefined}
                   className="min-w-0 flex-1 px-4 py-3 text-left"
                 >
                   <span className="flex items-center gap-2 text-[0.68rem] tracking-[0.16em] text-dust uppercase">
                     <span className="tabular-nums">{String(number).padStart(2, "0")}</span>
                     {isToday ? <span className="text-saffron-deep">Today</span> : null}
                     <span className="truncate">{verse.work}</span>
+                    {locked ? <ProPill /> : null}
                   </span>
                   <span
                     lang="fa"
@@ -134,13 +149,17 @@ export function VerseList({
                   type="button"
                   aria-pressed={kept}
                   aria-label={kept ? "Remove from kept" : "Keep this couplet"}
-                  onClick={() => onToggleFavorite(verse.id)}
-                  className="px-3 text-pomegranate"
+                  onClick={() => {
+                    if (!kept && keepLocked && !requirePro("Keeping more than 3 couplets")) return;
+                    onToggleFavorite(verse.id);
+                  }}
+                  className="flex flex-col items-center justify-center gap-1 px-3 text-pomegranate"
                 >
                   <Bookmark
                     aria-hidden="true"
                     className={cn("size-5", kept ? "fill-pomegranate" : "fill-transparent")}
                   />
+                  {!kept && keepLocked ? <ProPill /> : null}
                 </button>
               </li>
             );
